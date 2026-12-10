@@ -5,8 +5,8 @@ import kotlin.random.Random
 
 enum class AlienType(val points: Int, val rows: Int, val countPerRow: Int, val imageRow: Int) {
     SQUID   (POINTS_SQUID,   2, ALIEN_COLS_SQUID,   0),
-    CRAB    (POINTS_CRAB,    2, ALIEN_COLS_CRAB,    2),
-    OCTOPUS (POINTS_OCTOPUS, 1, ALIEN_COLS_OCTOPUS, 4)
+    CRAB    (POINTS_CRAB,    2, ALIEN_COLS_CRAB,    1),
+    OCTOPUS (POINTS_OCTOPUS, 1, ALIEN_COLS_OCTOPUS, 2)
 }
 
 /** Single alien in the formation */
@@ -24,12 +24,13 @@ data class AlienFormation(
     val stepCount: Int = 0    
 )
 
-/** Creates the initial alien formation (98 aliens in 5 rows) */
+/** Creates the initial alien formation (55 aliens in 5 rows) */
 fun initialFormation(): AlienFormation {
     val aliens = mutableListOf<Alien>()
     var y = ALIEN_START_Y
 
-    for (alienType in AlienType.values()) {
+    val alienTypes = listOf(AlienType.SQUID, AlienType.CRAB, AlienType.OCTOPUS)
+    for (alienType in alienTypes) {
         repeat(alienType.rows) { row ->
             val cols = alienType.countPerRow
             val totalWidth = cols * ALIEN_DRAW_WIDTH + (cols - 1) * ALIEN_H_SPACING
@@ -42,10 +43,10 @@ fun initialFormation(): AlienFormation {
             y += ALIEN_DRAW_HEIGHT + ALIEN_V_SPACING
         }
     }
-    return AlienFormation(aliens.toList())
+    return AlienFormation(aliens)
 }
 
-/** Draw invaders.png */
+/** Draws the selected alien frame from invaders.png. */
 fun Canvas.drawAlien(alien: Alien) {
     val srcX = alien.frame * ALIEN_SRC_WIDTH
     val srcY = alien.type.imageRow * ALIEN_SRC_HEIGHT
@@ -58,8 +59,12 @@ fun moveFormation(formation: AlienFormation): AlienFormation {
     val aliens = formation.aliens
     if (aliens.isEmpty()) return formation
 
-    val minX = aliens.minByOrNull { it.x }!!.x
-    val maxX = aliens.maxByOrNull { it.x }!!.x + ALIEN_DRAW_WIDTH
+    var minX = aliens[0].x
+    var maxX = aliens[0].x + ALIEN_DRAW_WIDTH
+    for (alien in aliens) {
+        if (alien.x < minX) minX = alien.x
+        if (alien.x + ALIEN_DRAW_WIDTH > maxX) maxX = alien.x + ALIEN_DRAW_WIDTH
+    }
 
     var direction = formation.direction
     var moveDown = false
@@ -74,10 +79,8 @@ fun moveFormation(formation: AlienFormation): AlienFormation {
     }
 
     val newAliens = aliens.map { alien ->
-        var newX = alien.x + direction * ALIEN_MOVE_DX
-        var newY = alien.y
-        if (moveDown) newY += ALIEN_MOVE_DY
-        // Toggle animation frame on each movement step
+        val newX = alien.x + direction * ALIEN_MOVE_DX
+        val newY = if (moveDown) alien.y + ALIEN_MOVE_DY else alien.y
         val newFrame = (formation.stepCount + 1) % 2
         alien.copy(x = newX, y = newY, frame = newFrame)
     }
@@ -89,12 +92,9 @@ fun moveFormation(formation: AlienFormation): AlienFormation {
 fun randomAlienShot(formation: AlienFormation): Shot? {
     val aliens = formation.aliens
     if (aliens.isEmpty()) return null
-    val alien = aliens.random()
+    val alien = aliens[Random.nextInt(aliens.size)]
     val shotX = alien.x + (ALIEN_DRAW_WIDTH - ALIEN_WIDTH) / 2
     val shotY = alien.y + ALIEN_DRAW_HEIGHT
-    val speed = Random.nextInt(1, 5)  // 1-4 pixels per frame (like T2)
+    val speed = Random.nextInt(1, 5)
     return Shot(shotX, shotY, speed)
 }
-
-/** Shot data class extended with speed for alien shots */
-data class Shot(val x: Int, val y: Int, val speed: Int = SHOT_SPEED)

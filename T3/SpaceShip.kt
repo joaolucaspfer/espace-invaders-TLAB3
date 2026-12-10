@@ -2,6 +2,5 @@
 package pt.isel.canvas
 
 fun Canvas.drawShip(x: Int) {
-    drawRect(x, NAV_Y, NAV_WIDTH, NAV_HEIGHT, GREEN)
-    drawRect(x + (NAV_WIDTH - AMARE_WIDTH) / 2, NAV_Y - AMARE_HEIGHT, AMARE_WIDTH, AMARE_HEIGHT, YELLOW)
+    drawImage(SPACESHIP_IMG, x, NAV_Y, SHIP_DRAW_WIDTH, SHIP_DRAW_HEIGHT)
 }
