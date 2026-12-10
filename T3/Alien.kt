@@ -14,14 +14,14 @@ data class Alien(
     val x: Int,
     val y: Int,
     val type: AlienType,
-    val frame: Int = 0  // 0 or 1 for animation toggle
+    val frame: Int = 0  
 )
 
-/** Complete alien formation with movement state */
+/** Complete alien formation with movement state - Estado Completo da Formação de Aliens */
 data class AlienFormation(
     val aliens: List<Alien>,
-    val direction: Int = 1,   // 1 = right, -1 = left
-    val stepCount: Int = 0    // increments each movement, used for frame toggle
+    val direction: Int = 1,  
+    val stepCount: Int = 0    
 )
 
 /** Creates the initial alien formation (98 aliens in 5 rows) */
@@ -32,7 +32,6 @@ fun initialFormation(): AlienFormation {
     for (alienType in AlienType.values()) {
         repeat(alienType.rows) { row ->
             val cols = alienType.countPerRow
-            // Center the row horizontally
             val totalWidth = cols * ALIEN_DRAW_WIDTH + (cols - 1) * ALIEN_H_SPACING
             var x = (WIDTH - totalWidth) / 2
 
@@ -46,7 +45,7 @@ fun initialFormation(): AlienFormation {
     return AlienFormation(aliens.toList())
 }
 
-/** invaders.png */
+/** Draw invaders.png */
 fun Canvas.drawAlien(alien: Alien) {
     val srcX = alien.frame * ALIEN_SRC_WIDTH
     val srcY = alien.type.imageRow * ALIEN_SRC_HEIGHT
